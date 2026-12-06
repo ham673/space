@@ -13,6 +13,8 @@ package com.racing.model;
 
 
 
+
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -72,16 +74,23 @@ public class Race {
     private void updatePlayer(Player player, double dt) {
         Vehicle v = player.getVehicle();
 
-        boolean inDangerZone = v.getBounds().intersects(track.getIsland());
-        v.update(dt, player.getInput(), inDangerZone);
+        v.update(dt, player.getInput(), false);
 
         Rect outer = track.getOuterRoad();
         double half = (v.getLength() + v.getWidth()) / 4.0;
-        if (v.clampPosition(
+        boolean hitWall = v.clampPosition(
                 outer.getX() + half,
                 outer.getY() + half,
                 outer.getMaxX() - half,
-                outer.getMaxY() - half)) {
+                outer.getMaxY() - half);
+
+        for (Rect barrier : track.getBarriers()) {
+            if (v.pushOutOf(barrier)) {
+                hitWall = true;
+            }
+        }
+
+        if (hitWall) {
             v.onWallHit();
         }
 

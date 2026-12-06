@@ -16,6 +16,10 @@ package com.racing.model;
 
 
 
+
+
+
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -63,42 +67,41 @@ public class Track {
     public static Track createDefault() {
         Rect outer = new Rect(10, 10, 1180, 780);
         Rect island = new Rect(370, 290, 460, 220);
-        Rect finish = new Rect(580, 510, 20, 280);
+        Rect finish = new Rect(590, 510, 20, 280);
 
         List<Rect> checkpoints = new ArrayList<>();
         checkpoints.add(new Rect(830, 390, 360, 20));
         checkpoints.add(new Rect(760, 10, 20, 280));
         checkpoints.add(new Rect(420, 10, 20, 280));
         checkpoints.add(new Rect(10, 390, 360, 20));
-        checkpoints.add(new Rect(380, 510, 20, 280));
+        checkpoints.add(new Rect(390, 510, 20, 280));
 
         List<TrackObject> objects = new ArrayList<>();
         objects.add(new Obstacle(850, 580));
-        objects.add(new Obstacle(1030, 720));
-        objects.add(new Obstacle(1110, 500));
-        objects.add(new Obstacle(920, 270));
-        objects.add(new Obstacle(900, 110));
-        objects.add(new Obstacle(600, 190));
-        objects.add(new Obstacle(300, 90));
-        objects.add(new Obstacle(100, 230));
-        objects.add(new Obstacle(260, 480));
-        objects.add(new Obstacle(250, 710));
-        objects.add(new Obstacle(460, 570));
+        objects.add(new Obstacle(980, 720));
+        objects.add(new Obstacle(1110, 520));
+        objects.add(new Obstacle(910, 280));
+        objects.add(new Obstacle(850, 90));
+        objects.add(new Obstacle(600, 210));
+        objects.add(new Obstacle(350, 90));
+        objects.add(new Obstacle(90, 280));
+        objects.add(new Obstacle(290, 520));
+        objects.add(new Obstacle(220, 720));
+        objects.add(new Obstacle(350, 580));
 
-        objects.add(new Boost(710, 650));
-        objects.add(new Boost(1120, 360));
-        objects.add(new Boost(520, 80));
-        objects.add(new Boost(80, 360));
+        objects.add(new Boost(750, 650));
+        objects.add(new Boost(1110, 400));
+        objects.add(new Boost(600, 80));
+        objects.add(new Boost(90, 400));
 
         objects.add(new OilSpill(1080, 660));
-        objects.add(new OilSpill(1090, 110));
-        objects.add(new OilSpill(120, 110));
+        objects.add(new OilSpill(1080, 140));
+        objects.add(new OilSpill(120, 140));
         objects.add(new OilSpill(120, 660));
-        objects.add(new OilSpill(680, 80));
 
         List<StartPosition> grid = new ArrayList<>();
         grid.add(new StartPosition(500, 585, 0));
-        grid.add(new StartPosition(500, 705, 0));
+        grid.add(new StartPosition(500, 715, 0));
 
         return new Track(outer, island, finish, checkpoints, objects, grid);
     }
@@ -106,13 +109,19 @@ public class Track {
     public List<Rect> getBarriers() {
         List<Rect> barriers = new ArrayList<>();
         barriers.add(island);
-        barriers.add(new Rect(700, 10, 50, 135));
-        barriers.add(new Rect(450, 155, 50, 135));
-        barriers.add(new Rect(1030, 290, 160, 45));
-        barriers.add(new Rect(830, 450, 160, 45));
-        barriers.add(new Rect(10, 450, 160, 45));
-        barriers.add(new Rect(210, 290, 160, 45));
-        barriers.add(new Rect(730, 665, 50, 125));
+
+        barriers.add(new Rect(710, 10, 45, 130));
+        barriers.add(new Rect(445, 160, 45, 130));
+
+        barriers.add(new Rect(1030, 300, 160, 45));
+        barriers.add(new Rect(830, 455, 160, 45));
+
+        barriers.add(new Rect(10, 455, 160, 45));
+        barriers.add(new Rect(210, 300, 160, 45));
+
+        barriers.add(new Rect(840, 660, 45, 130));
+        barriers.add(new Rect(315, 660, 45, 130));
+
         return barriers;
     }
 
