@@ -15,6 +15,8 @@ package com.racing.ui;
 
 
 
+
+
 import com.racing.model.Bike;
 import com.racing.model.Player;
 import com.racing.model.Race;
@@ -29,11 +31,13 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
+import java.util.List;
+
 public class TrackRenderer {
     public static final String[] PLAYER_COLORS = {"#ff2a6d", "#05d9e8"};
 
     private static final Color BG_OUTER = Color.web("#0d1117");
-    private static final Color BG_ISLAND = Color.web("#1c1117");
+    private static final Color BG_ISLAND = Color.web("#161b22");
     private static final Color ROAD = Color.web("#21262d");
 
     private final GraphicsContext gc;
@@ -63,69 +67,87 @@ public class TrackRenderer {
         }
     }
 
+    public static void drawVehiclePreview(GraphicsContext g, Vehicle v, Color color, double cx, double cy, double scale) {
+        g.save();
+        g.translate(cx, cy);
+        g.scale(scale, scale);
+        double length = v.getLength();
+        double width = v.getWidth();
+        if (v instanceof Truck) {
+            drawTruck(g, length, width, color);
+        } else if (v instanceof Bike) {
+            drawBike(g, length, width, color);
+        } else {
+            drawSportsCar(g, length, width, color);
+        }
+        g.restore();
+    }
+
     private void drawTrack(Track track) {
         gc.setFill(BG_OUTER);
         gc.fillRect(0, 0, Track.WIDTH, Track.HEIGHT);
 
         Rect outer = track.getOuterRoad();
         gc.setFill(ROAD);
-        gc.fillRoundRect(outer.getX(), outer.getY(), outer.getWidth(), outer.getHeight(), 60, 60);
+        gc.fillRoundRect(outer.getX(), outer.getY(), outer.getWidth(), outer.getHeight(), 45, 45);
 
         Rect island = track.getIsland();
         gc.setFill(BG_ISLAND);
-        gc.fillRoundRect(island.getX(), island.getY(), island.getWidth(), island.getHeight(), 80, 80);
+        gc.fillRoundRect(island.getX(), island.getY(), island.getWidth(), island.getHeight(), 55, 55);
 
         drawIslandDetails(island);
         drawRoadArrows(outer, island);
 
-        drawKerb(outer, Color.web("#05d9e8"), 60);
-        drawKerb(island, Color.web("#ff2a6d"), 80);
+        drawKerb(outer, Color.web("#05d9e8"), 45);
+        drawKerb(island, Color.web("#ff2a6d"), 55);
 
-        gc.setStroke(Color.color(1, 1, 1, 0.25));
-        gc.setLineWidth(3);
-        gc.setLineDashes(24, 24);
-        gc.strokeRoundRect(
-                (outer.getX() + island.getX()) / 2,
-                (outer.getY() + island.getY()) / 2,
-                (outer.getMaxX() + island.getMaxX()) / 2 - (outer.getX() + island.getX()) / 2,
-                (outer.getMaxY() + island.getMaxY()) / 2 - (outer.getY() + island.getY()) / 2,
-                70, 70);
-        gc.setLineDashes((double[]) null);
+        drawTurnBarriers(track.getBarriers(), island);
 
         drawFinishLine(track.getFinishLine());
 
         gc.setStroke(Color.web("#30363d"));
-        gc.setLineWidth(8);
+        gc.setLineWidth(6);
         gc.strokeRect(0, 0, Track.WIDTH, Track.HEIGHT);
     }
 
+    private void drawTurnBarriers(List<Rect> barriers, Rect island) {
+        for (Rect b : barriers) {
+            if (b == island) {
+                continue;
+            }
+            gc.setFill(Color.web("#161b22"));
+            gc.fillRoundRect(b.getX(), b.getY(), b.getWidth(), b.getHeight(), 16, 16);
+            drawKerb(b, Color.web("#ffd60a"), 16);
+        }
+    }
+
     private void drawIslandDetails(Rect island) {
-        gc.setStroke(Color.web("#ff2a6d", 0.35));
+        gc.setStroke(Color.web("#ff2a6d", 0.3));
         gc.setLineWidth(2);
-        gc.strokeRoundRect(island.getX() + 16, island.getY() + 16,
-                island.getWidth() - 32, island.getHeight() - 32, 60, 60);
+        gc.strokeRoundRect(island.getX() + 14, island.getY() + 14,
+                island.getWidth() - 28, island.getHeight() - 28, 40, 40);
 
         gc.setFill(Color.web("#0d1117"));
-        gc.fillRoundRect(island.getCenterX() - 190, island.getCenterY() - 55, 380, 110, 24, 24);
-        gc.setStroke(Color.web("#ff2a6d", 0.8));
-        gc.setLineWidth(2.5);
-        gc.strokeRoundRect(island.getCenterX() - 190, island.getCenterY() - 55, 380, 110, 24, 24);
+        gc.fillRoundRect(island.getCenterX() - 155, island.getCenterY() - 45, 310, 90, 20, 20);
+        gc.setStroke(Color.web("#ff2a6d", 0.7));
+        gc.setLineWidth(2);
+        gc.strokeRoundRect(island.getCenterX() - 155, island.getCenterY() - 45, 310, 90, 20, 20);
 
-        gc.setFill(Color.web("#ff2a6d"));
-        gc.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        gc.setFill(Color.web("#e6edf3", 0.85));
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         gc.setTextAlign(TextAlignment.CENTER);
-        gc.fillText("DANGER ZONE", island.getCenterX(), island.getCenterY() - 5);
+        gc.fillText("NEON ARENA", island.getCenterX(), island.getCenterY() - 4);
 
-        gc.setFill(Color.web("#e6edf3", 0.75));
-        gc.setFont(Font.font("Monospaced", FontWeight.BOLD, 15));
-        gc.fillText("SLOWDOWN AREA", island.getCenterX(), island.getCenterY() + 24);
+        gc.setFill(Color.web("#ff2a6d", 0.9));
+        gc.setFont(Font.font("Monospaced", FontWeight.BOLD, 13));
+        gc.fillText("RESTRICTED ZONE", island.getCenterX(), island.getCenterY() + 20);
     }
 
     private void drawRoadArrows(Rect outer, Rect island) {
         gc.setFill(Color.color(1, 1, 1, 0.14));
         gc.setFont(Font.font("Arial", FontWeight.BOLD, 34));
         gc.setTextAlign(TextAlignment.CENTER);
-        gc.fillText(">>>", (outer.getCenterX() + 180), (island.getMaxY() + outer.getMaxY()) / 2 + 12);
+        gc.fillText(">>>", (outer.getCenterX() + 220), (island.getMaxY() + outer.getMaxY()) / 2 + 12);
         gc.fillText("<<<", (outer.getCenterX() - 60), (outer.getY() + island.getY()) / 2 + 12);
     }
 
@@ -235,11 +257,11 @@ public class TrackRenderer {
         }
 
         if (v instanceof Truck) {
-            drawTruckShape(length, width, color);
+            drawTruck(gc, length, width, color);
         } else if (v instanceof Bike) {
-            drawBikeShape(length, width, color);
+            drawBike(gc, length, width, color);
         } else {
-            drawSportsCarShape(length, width, color);
+            drawSportsCar(gc, length, width, color);
         }
 
         if (v.isOutOfControl()) {
@@ -257,78 +279,78 @@ public class TrackRenderer {
         gc.fillText(player.getName().replace("Player ", "P"), v.getX(), v.getY() - length / 2 - 8);
     }
 
-    private void drawSportsCarShape(double length, double width, Color color) {
-        gc.setFill(Color.BLACK);
-        gc.fillRect(-length * 0.35, -width / 2 - 2, length * 0.22, 3);
-        gc.fillRect(-length * 0.35, width / 2 - 1, length * 0.22, 3);
-        gc.fillRect(length * 0.18, -width / 2 - 2, length * 0.22, 3);
-        gc.fillRect(length * 0.18, width / 2 - 1, length * 0.22, 3);
+    private static void drawSportsCar(GraphicsContext g, double length, double width, Color color) {
+        g.setFill(Color.BLACK);
+        g.fillRect(-length * 0.35, -width / 2 - 2, length * 0.22, 3);
+        g.fillRect(-length * 0.35, width / 2 - 1, length * 0.22, 3);
+        g.fillRect(length * 0.18, -width / 2 - 2, length * 0.22, 3);
+        g.fillRect(length * 0.18, width / 2 - 1, length * 0.22, 3);
 
-        gc.setFill(color);
-        gc.fillRoundRect(-length / 2, -width / 2, length, width, 12, 12);
-        gc.setStroke(Color.WHITE);
-        gc.setLineWidth(1.5);
-        gc.strokeRoundRect(-length / 2, -width / 2, length, width, 12, 12);
+        g.setFill(color);
+        g.fillRoundRect(-length / 2, -width / 2, length, width, 12, 12);
+        g.setStroke(Color.WHITE);
+        g.setLineWidth(1.5);
+        g.strokeRoundRect(-length / 2, -width / 2, length, width, 12, 12);
 
-        gc.setFill(Color.color(1, 1, 1, 0.85));
-        gc.fillRect(-length / 2 + 4, -3, length - 8, 2);
-        gc.fillRect(-length / 2 + 4, 1, length - 8, 2);
+        g.setFill(Color.color(1, 1, 1, 0.85));
+        g.fillRect(-length / 2 + 4, -3, length - 8, 2);
+        g.fillRect(-length / 2 + 4, 1, length - 8, 2);
 
-        gc.setFill(Color.web("#0d1117"));
-        gc.fillRoundRect(-length * 0.05, -width / 2 + 3, length * 0.28, width - 6, 6, 6);
+        g.setFill(Color.web("#0d1117"));
+        g.fillRoundRect(-length * 0.05, -width / 2 + 3, length * 0.28, width - 6, 6, 6);
 
-        gc.setFill(color.darker());
-        gc.fillRect(-length / 2 - 2, -width / 2 + 1, 5, width - 2);
+        g.setFill(color.darker());
+        g.fillRect(-length / 2 - 2, -width / 2 + 1, 5, width - 2);
 
-        gc.setFill(Color.web("#fff3b0"));
-        gc.fillRect(length / 2 - 4, -width / 2 + 2, 4, 5);
-        gc.fillRect(length / 2 - 4, width / 2 - 7, 4, 5);
+        g.setFill(Color.web("#fff3b0"));
+        g.fillRect(length / 2 - 4, -width / 2 + 2, 4, 5);
+        g.fillRect(length / 2 - 4, width / 2 - 7, 4, 5);
     }
 
-    private void drawTruckShape(double length, double width, Color color) {
-        gc.setFill(Color.BLACK);
-        gc.fillRect(-length * 0.38, -width / 2 - 3, length * 0.25, 4);
-        gc.fillRect(-length * 0.38, width / 2 - 1, length * 0.25, 4);
-        gc.fillRect(length * 0.15, -width / 2 - 3, length * 0.25, 4);
-        gc.fillRect(length * 0.15, width / 2 - 1, length * 0.25, 4);
+    private static void drawTruck(GraphicsContext g, double length, double width, Color color) {
+        g.setFill(Color.BLACK);
+        g.fillRect(-length * 0.38, -width / 2 - 3, length * 0.25, 4);
+        g.fillRect(-length * 0.38, width / 2 - 1, length * 0.25, 4);
+        g.fillRect(length * 0.15, -width / 2 - 3, length * 0.25, 4);
+        g.fillRect(length * 0.15, width / 2 - 1, length * 0.25, 4);
 
-        gc.setFill(color.darker());
-        gc.fillRoundRect(-length / 2, -width / 2, length * 0.62, width, 4, 4);
-        gc.setStroke(Color.BLACK);
-        gc.setLineWidth(2);
-        gc.strokeRoundRect(-length / 2, -width / 2, length * 0.62, width, 4, 4);
+        g.setFill(color.darker());
+        g.fillRoundRect(-length / 2, -width / 2, length * 0.62, width, 4, 4);
+        g.setStroke(Color.BLACK);
+        g.setLineWidth(2);
+        g.strokeRoundRect(-length / 2, -width / 2, length * 0.62, width, 4, 4);
 
-        gc.setFill(color);
-        gc.fillRoundRect(length * 0.12, -width / 2 + 1, length * 0.38, width - 2, 6, 6);
-        gc.strokeRoundRect(length * 0.12, -width / 2 + 1, length * 0.38, width - 2, 6, 6);
+        g.setFill(color);
+        g.fillRoundRect(length * 0.12, -width / 2 + 1, length * 0.38, width - 2, 6, 6);
+        g.strokeRoundRect(length * 0.12, -width / 2 + 1, length * 0.38, width - 2, 6, 6);
 
-        gc.setFill(Color.web("#0d1117"));
-        gc.fillRect(length * 0.28, -width / 2 + 4, length * 0.16, width - 8);
+        g.setFill(Color.web("#0d1117"));
+        g.fillRect(length * 0.28, -width / 2 + 4, length * 0.16, width - 8);
 
-        gc.setFill(Color.web("#fff3b0"));
-        gc.fillRect(length / 2 - 3, -width / 2 + 3, 3, 6);
-        gc.fillRect(length / 2 - 3, width / 2 - 9, 3, 6);
+        g.setFill(Color.web("#fff3b0"));
+        g.fillRect(length / 2 - 3, -width / 2 + 3, 3, 6);
+        g.fillRect(length / 2 - 3, width / 2 - 9, 3, 6);
     }
 
-    private void drawBikeShape(double length, double width, Color color) {
-        gc.setFill(Color.BLACK);
-        gc.fillRoundRect(-length / 2, -3, length * 0.3, 6, 3, 3);
-        gc.fillRoundRect(length / 2 - length * 0.3, -3, length * 0.3, 6, 3, 3);
+    private static void drawBike(GraphicsContext g, double length, double width, Color color) {
+        g.setFill(Color.BLACK);
+        g.fillRoundRect(-length / 2, -3, length * 0.3, 6, 3, 3);
+        g.fillRoundRect(length / 2 - length * 0.3, -3, length * 0.3, 6, 3, 3);
 
-        gc.setFill(color);
-        gc.fillRoundRect(-length * 0.35, -width / 2, length * 0.7, width, 8, 8);
-        gc.setStroke(Color.WHITE);
-        gc.setLineWidth(1.5);
-        gc.strokeRoundRect(-length * 0.35, -width / 2, length * 0.7, width, 8, 8);
+        g.setFill(color);
+        g.fillRoundRect(-length * 0.35, -width / 2, length * 0.7, width, 8, 8);
+        g.setStroke(Color.WHITE);
+        g.setLineWidth(1.5);
+        g.strokeRoundRect(-length * 0.35, -width / 2, length * 0.7, width, 8, 8);
 
-        gc.setStroke(Color.LIGHTGRAY);
-        gc.setLineWidth(2.5);
-        gc.strokeLine(length * 0.15, -width / 2 - 4, length * 0.15, width / 2 + 4);
+        g.setStroke(Color.LIGHTGRAY);
+        g.setLineWidth(2.5);
+        g.strokeLine(length * 0.15, -width / 2 - 4, length * 0.15, width / 2 + 4);
 
-        gc.setFill(Color.web("#0d1117"));
-        gc.fillOval(-length * 0.15, -width * 0.35, length * 0.25, width * 0.7);
+        g.setFill(Color.web("#0d1117"));
+        g.fillOval(-length * 0.15, -width * 0.35, length * 0.25, width * 0.7);
 
-        gc.setFill(Color.web("#fff3b0"));
-        gc.fillOval(length * 0.32, -2.5, 4, 5);
+        g.setFill(Color.web("#fff3b0"));
+        g.fillOval(length * 0.32, -2.5, 4, 5);
     }
 }

@@ -10,18 +10,24 @@ package com.racing.ui;
  */
 
 
+
+
 import com.racing.model.Vehicle;
 import com.racing.model.VehicleType;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 
 import java.util.function.Consumer;
 
@@ -29,8 +35,8 @@ public class SelectionView extends VBox {
 
     public SelectionView(Consumer<RaceConfig> onStart) {
         setAlignment(Pos.CENTER);
-        setSpacing(26);
-        setPadding(new Insets(30));
+        setSpacing(22);
+        setPadding(new Insets(24));
         setStyle("-fx-background-color: linear-gradient(to bottom, #0d1117, #161b22);");
 
         Label title = new Label("NEON NIGHT RACING");
@@ -67,6 +73,8 @@ public class SelectionView extends VBox {
         private static final double MAX_ACCELERATION = maxOf(1);
         private static final double MAX_HANDLING = maxOf(2);
 
+        private final String colorHex;
+        private final Canvas previewCanvas = new Canvas(240, 95);
         private final ComboBox<VehicleType> chooser;
         private final ProgressBar speedBar = new ProgressBar();
         private final ProgressBar accelerationBar = new ProgressBar();
@@ -74,8 +82,9 @@ public class SelectionView extends VBox {
         private final Label special = new Label();
 
         PlayerPanel(String name, String controls, String colorHex, VehicleType initial) {
+            this.colorHex = colorHex;
             setSpacing(12);
-            setPadding(new Insets(20));
+            setPadding(new Insets(18));
             setPrefWidth(340);
             setStyle("-fx-background-color: rgba(255,255,255,0.04); -fx-background-radius: 12;"
                     + "-fx-border-color: " + colorHex + "; -fx-border-width: 3; -fx-border-radius: 12;");
@@ -84,6 +93,10 @@ public class SelectionView extends VBox {
             heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: " + colorHex + ";");
             Label controlsLabel = new Label("Controls: " + controls);
             controlsLabel.setStyle("-fx-text-fill: #8b949e;");
+
+            StackPane previewBox = new StackPane(previewCanvas);
+            previewBox.setStyle("-fx-background-color: #161b22; -fx-background-radius: 8;"
+                    + "-fx-border-color: #30363d; -fx-border-width: 1.5; -fx-border-radius: 8;");
 
             chooser = new ComboBox<>(FXCollections.observableArrayList(VehicleType.values()));
             chooser.setMaxWidth(Double.MAX_VALUE);
@@ -104,7 +117,7 @@ public class SelectionView extends VBox {
             special.setWrapText(true);
             special.setStyle("-fx-text-fill: #00f5d4; -fx-font-style: italic;");
 
-            getChildren().addAll(heading, controlsLabel, chooser, stats, special);
+            getChildren().addAll(heading, controlsLabel, previewBox, chooser, stats, special);
             refresh();
         }
 
@@ -118,6 +131,11 @@ public class SelectionView extends VBox {
             accelerationBar.setProgress(v.getAcceleration() / MAX_ACCELERATION);
             handlingBar.setProgress(v.getHandling() / MAX_HANDLING);
             special.setText("Special: " + v.getSpecialEffect());
+
+            GraphicsContext g = previewCanvas.getGraphicsContext2D();
+            g.clearRect(0, 0, previewCanvas.getWidth(), previewCanvas.getHeight());
+            TrackRenderer.drawVehiclePreview(g, v, Color.web(colorHex),
+                    previewCanvas.getWidth() / 2, previewCanvas.getHeight() / 2, 2.2);
         }
 
         private static void addStatRow(GridPane grid, int row, String text, ProgressBar bar) {

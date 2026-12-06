@@ -14,6 +14,8 @@ package com.racing.model;
 
 
 
+
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -59,58 +61,71 @@ public class Track {
     }
 
     public static Track createDefault() {
-        Rect outer = new Rect(30, 30, 1140, 740);
-        Rect island = new Rect(260, 210, 680, 340);
-        Rect finish = new Rect(580, 550, 20, 220);
+        Rect outer = new Rect(10, 10, 1180, 780);
+        Rect island = new Rect(370, 290, 460, 220);
+        Rect finish = new Rect(580, 510, 20, 280);
 
         List<Rect> checkpoints = new ArrayList<>();
-        checkpoints.add(new Rect(940, 370, 230, 20));
-        checkpoints.add(new Rect(760, 30, 20, 180));
-        checkpoints.add(new Rect(420, 30, 20, 180));
-        checkpoints.add(new Rect(30, 370, 230, 20));
-        checkpoints.add(new Rect(380, 550, 20, 220));
+        checkpoints.add(new Rect(830, 390, 360, 20));
+        checkpoints.add(new Rect(760, 10, 20, 280));
+        checkpoints.add(new Rect(420, 10, 20, 280));
+        checkpoints.add(new Rect(10, 390, 360, 20));
+        checkpoints.add(new Rect(380, 510, 20, 280));
 
         List<TrackObject> objects = new ArrayList<>();
-        objects.add(new Obstacle(820, 620));
-        objects.add(new Obstacle(920, 700));
-        objects.add(new Obstacle(1040, 460));
-        objects.add(new Obstacle(1070, 240));
-        objects.add(new Obstacle(880, 100));
-        objects.add(new Obstacle(600, 130));
-        objects.add(new Obstacle(310, 90));
-        objects.add(new Obstacle(120, 220));
-        objects.add(new Obstacle(150, 480));
-        objects.add(new Obstacle(270, 660));
-        objects.add(new Obstacle(460, 610));
+        objects.add(new Obstacle(850, 580));
+        objects.add(new Obstacle(1030, 720));
+        objects.add(new Obstacle(1110, 500));
+        objects.add(new Obstacle(920, 270));
+        objects.add(new Obstacle(900, 110));
+        objects.add(new Obstacle(600, 190));
+        objects.add(new Obstacle(300, 90));
+        objects.add(new Obstacle(100, 230));
+        objects.add(new Obstacle(260, 480));
+        objects.add(new Obstacle(250, 710));
+        objects.add(new Obstacle(460, 570));
 
-        objects.add(new Boost(720, 660));
-        objects.add(new Boost(1055, 360));
-        objects.add(new Boost(520, 115));
-        objects.add(new Boost(145, 360));
+        objects.add(new Boost(710, 650));
+        objects.add(new Boost(1120, 360));
+        objects.add(new Boost(520, 80));
+        objects.add(new Boost(80, 360));
 
-        objects.add(new OilSpill(1010, 640));
-        objects.add(new OilSpill(1020, 120));
-        objects.add(new OilSpill(170, 120));
-        objects.add(new OilSpill(170, 640));
-        objects.add(new OilSpill(680, 115));
+        objects.add(new OilSpill(1080, 660));
+        objects.add(new OilSpill(1090, 110));
+        objects.add(new OilSpill(120, 110));
+        objects.add(new OilSpill(120, 660));
+        objects.add(new OilSpill(680, 80));
 
         List<StartPosition> grid = new ArrayList<>();
-        grid.add(new StartPosition(500, 615, 0));
+        grid.add(new StartPosition(500, 585, 0));
         grid.add(new StartPosition(500, 705, 0));
 
         return new Track(outer, island, finish, checkpoints, objects, grid);
     }
 
-    public boolean isOnRoad(double x, double y) {
-        return outerRoad.contains(x, y) && !island.contains(x, y);
+    public List<Rect> getBarriers() {
+        List<Rect> barriers = new ArrayList<>();
+        barriers.add(island);
+        barriers.add(new Rect(700, 10, 50, 135));
+        barriers.add(new Rect(450, 155, 50, 135));
+        barriers.add(new Rect(1030, 290, 160, 45));
+        barriers.add(new Rect(830, 450, 160, 45));
+        barriers.add(new Rect(10, 450, 160, 45));
+        barriers.add(new Rect(210, 290, 160, 45));
+        barriers.add(new Rect(730, 665, 50, 125));
+        return barriers;
     }
 
-    public boolean isOnRoad(Rect bounds) {
-        return bounds.getX() >= outerRoad.getX()
-                && bounds.getMaxX() <= outerRoad.getMaxX()
-                && bounds.getY() >= outerRoad.getY()
-                && bounds.getMaxY() <= outerRoad.getMaxY()
-                && !bounds.intersects(island);
+    public boolean isOnRoad(double x, double y) {
+        if (!outerRoad.contains(x, y)) {
+            return false;
+        }
+        for (Rect b : getBarriers()) {
+            if (b.contains(x, y)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public Rect getOuterRoad() { return outerRoad; }
